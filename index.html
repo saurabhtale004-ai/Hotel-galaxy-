@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hotel Galaxy Inn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body {font-family: Arial; padding:10px;}
+
+.bill {
+  border:2px solid black;
+  padding:10px;
+  background:white;
+}
+
+.header {
+  text-align:center;
+  border-bottom:2px solid black;
+}
+
+.top {
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+th, td {
+  border:1px solid black;
+  padding:6px;
+  text-align:center;
+}
+
+th {background:#f2f2f2;}
+
+.no-print input,button {
+  margin:5px;
+  padding:8px;
+  width:95%;
+}
+
+@media print {
+  .no-print {display:none;}
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="bill">
+
+<div class="header">
+<h2>HOTEL GALAXY INN</h2>
+<p>Yavatamal-Dhamangaon Bypass Road</p>
+<p><b>Phone:</b> 9850196969 / 9764996969</p>
+</div>
+
+<div class="top">
+<div>
+Room No: <span id="roomNo"></span><br>
+Name: <span id="nameText"></span><br>
+Mobile No: <span id="mobileText"></span><br>
+Persons: <span id="persons"></span>
+</div>
+
+<div>
+Date: <span id="date"></span><br>
+Bill No: <span id="billNo"></span>
+</div>
+</div>
+
+<div class="top">
+<div>Check-in: <span id="checkin"></span></div>
+<div>Check-out: <span id="checkout"></span></div>
+</div>
+
+<table>
+<tr>
+<th>S.No</th>
+<th>Particulars</th>
+<th>Rate</th>
+<th>Days</th>
+<th>Amount</th>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Room Charge</td>
+<td id="rate"></td>
+<td id="daysText"></td>
+<td id="roomAmt"></td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Restaurant</td>
+<td>-</td><td>-</td>
+<td id="foodAmt"></td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>Extra Bed</td>
+<td>-</td><td>-</td>
+<td id="extraAmt"></td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>Laundry</td>
+<td>-</td><td>-</td>
+<td id="laundryAmt"></td>
+</tr>
+
+<tr>
+<td>5</td>
+<td>Other</td>
+<td>-</td><td>-</td>
+<td id="otherAmt"></td>
+</tr>
+
+<tr>
+<th colspan="4">Total</th>
+<th id="total"></th>
+</tr>
+
+<tr>
+<td colspan="4">Less Advance</td>
+<td id="advanceAmt"></td>
+</tr>
+
+<tr>
+<th colspan="4">Net Amount</th>
+<th id="finalAmt"></th>
+</tr>
+
+</table>
+
+<p><b>In Words:</b> <span id="words"></span></p>
+
+</div>
+
+<!-- INPUT -->
+<div class="no-print">
+
+<h3>Enter Details</h3>
+
+<input type="text" id="name" placeholder="Customer Name">
+<input type="tel" id="mobile" placeholder="Mobile Number">
+<input type="text" id="room" placeholder="Room No">
+<input type="number" id="person" placeholder="Persons">
+<input type="number" id="rent" placeholder="Room Rent">
+
+<input type="number" id="food" placeholder="Restaurant">
+<input type="number" id="extra" placeholder="Extra Bed">
+<input type="number" id="laundry" placeholder="Laundry">
+<input type="number" id="other" placeholder="Other">
+
+<input type="number" id="advance" placeholder="Advance">
+
+<label>Check-in:</label>
+<input type="datetime-local" id="checkinInput">
+
+<label>Check-out:</label>
+<input type="datetime-local" id="checkoutInput">
+
+<br><br>
+
+<button onclick="generate()">Generate Bill</button>
+<button onclick="saveImage()">📸 Save Image</button>
+
+</div>
+
+<script>
+
+// BILL NO AUTO
+let billNo = localStorage.getItem("billNo");
+billNo = billNo ? parseInt(billNo)+1 : 1;
+document.getElementById("billNo").innerHTML = billNo;
+
+document.getElementById("date").innerHTML = new Date().toLocaleDateString();
+
+// NUMBER TO WORDS
+function numberToWords(num){
+
+const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+"Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+const b=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+
+if(num==0) return "Zero";
+if(num<20) return a[num];
+if(num<100) return b[Math.floor(num/10)]+" "+a[num%10];
+if(num<1000) return a[Math.floor(num/100)]+" Hundred "+numberToWords(num%100);
+if(num<100000) return numberToWords(Math.floor(num/1000))+" Thousand "+numberToWords(num%1000);
+if(num<10000000) return numberToWords(Math.floor(num/100000))+" Lakh "+numberToWords(num%100000);
+if(num<1000000000) return numberToWords(Math.floor(num/10000000))+" Crore "+numberToWords(num%10000000);
+
+return num;
+}
+
+// GENERATE BILL
+function generate(){
+
+let name = name.value;
+let mobile = mobile.value;
+let room = room.value;
+let person = person.value;
+let rent = rent.value || 0;
+
+let food = food.value || 0;
+let extra = extra.value || 0;
+let laundry = laundry.value || 0;
+let other = other.value || 0;
+let advance = advance.value || 0;
+
+let checkin = checkinInput.value;
+let checkout = checkoutInput.value;
+
+// DAYS
+let days = 1;
+if(checkin && checkout){
+let diff = new Date(checkout)-new Date(checkin);
+days = Math.ceil(diff/(1000*60*60*24));
+if(days<=0) days=1;
+}
+
+// DISPLAY
+nameText.innerHTML = name;
+mobileText.innerHTML = mobile;
+roomNo.innerHTML = room;
+persons.innerHTML = person;
+
+document.getElementById("checkin").innerHTML = checkin ? new Date(checkin).toLocaleString() : "";
+document.getElementById("checkout").innerHTML = checkout ? new Date(checkout).toLocaleString() : "";
+
+daysText.innerHTML = days;
+
+// CALCULATION
+let roomTotal = rent * days;
+let totalVal = roomTotal + Number(food)+Number(extra)+Number(laundry)+Number(other);
+let balance = totalVal - Number(advance);
+
+// DISPLAY
+rate.innerHTML = rent;
+roomAmt.innerHTML = roomTotal;
+foodAmt.innerHTML = food;
+extraAmt.innerHTML = extra;
+laundryAmt.innerHTML = laundry;
+otherAmt.innerHTML = other;
+
+total.innerHTML = totalVal;
+advanceAmt.innerHTML = advance;
+finalAmt.innerHTML = balance;
+
+words.innerHTML = "Rupees " + numberToWords(balance) + " Only /-";
+
+localStorage.setItem("billNo", billNo);
+}
+
+// IMAGE SAVE
+function saveImage(){
+
+html2canvas(document.querySelector(".bill"), {scale:3}).then(canvas => {
+
+let img = canvas.toDataURL("image/png");
+
+let a = document.createElement("a");
+a.href = img;
+a.download = "Hotel_Bill.png";
+a.click();
+
+// backup open
+let win = window.open();
+win.document.write('<img src="'+img+'" style="width:100%">');
+
+});
+}
+
+</script>
+
+</body>
+</html>
